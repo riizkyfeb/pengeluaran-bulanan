@@ -50,9 +50,10 @@
     };
   </script>
 
-  <!-- Chart.js & Lucide Icons -->
+  <!-- Chart.js, Lucide Icons & QRious (Lightweight Canvas QR Generator) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
   <style>
     body {
@@ -67,7 +68,6 @@
       touch-action: manipulation;
       cursor: pointer;
     }
-    /* Custom subtle scrollbars */
     .ledger-scroll::-webkit-scrollbar {
       height: 5px;
       width: 5px;
@@ -101,7 +101,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
 
-        <!-- Baris 1 (Mobile) / Kiri (Desktop): Brand + Status + Compact Action Buttons -->
+        <!-- Baris 1 (Mobile) / Kiri (Desktop): Brand + Live Sync Status + Action Buttons -->
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2 sm:gap-3 min-w-0">
             <!-- Minimal Architectural House Mark -->
@@ -113,22 +113,25 @@
               </svg>
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 sm:gap-2">
+              <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <h1 class="font-bold text-[15px] sm:text-[17px] tracking-tight text-[#18181B] dark:text-[#F3F4F6] whitespace-nowrap shrink-0">
                   Catatan Rumah
                 </h1>
-                <span id="connection-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-[#EBEAE4] text-[#64645F] dark:bg-[#1E2229] dark:text-[#9CA3AF] border border-[#E6E5E0] dark:border-[#2A2F3A] shrink-0">
-                  <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
-                  <span id="connection-text">Demo</span>
+                <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 shrink-0">
+                  <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                  <span id="connection-text">Direct Sheets</span>
+                </span>
+                <span id="pending-queue-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shrink-0">
+                  <span id="pending-queue-text">1 Antrean</span>
                 </span>
               </div>
               <p id="header-subtitle" class="text-[11px] text-[#64645F] dark:text-[#9CA3AF] truncate">
-                Buku Kas • 2026
+                Buku Kas • 2026 • Sinkron Otomatis
               </p>
             </div>
           </div>
 
-          <!-- Mobile Action Cluster (36x36px on < 640px, 40x40px on sm+, hidden on lg+) -->
+          <!-- Mobile Action Cluster (< lg) -->
           <div class="flex lg:hidden items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -142,18 +145,18 @@
             </button>
             <button
               type="button"
-              data-action="sync-sheets"
-              aria-label="Sinkronkan Google Sheets"
-              title="Sync Sheets"
+              data-action="open-pairing"
+              aria-label="Pairing & Kirim ke Perangkat Lain"
+              title="Pairing Perangkat (QR / Link)"
               class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-[#16191E] border border-[#E6E5E0] dark:border-[#2A2F3A] text-[#18181B] dark:text-[#F3F4F6] hover:bg-stone-100 dark:hover:bg-[#1E2229] inline-flex items-center justify-center transition active:scale-[0.97]"
             >
-              <i data-lucide="refresh-cw" class="sync-icon-target w-4 h-4 text-teal-700 dark:text-teal-400 pointer-events-none"></i>
+              <i data-lucide="qr-code" class="w-4 h-4 text-teal-700 dark:text-teal-400 pointer-events-none"></i>
             </button>
             <button
               type="button"
               data-action="open-settings"
-              aria-label="Pengaturan Google Sheets"
-              title="Pengaturan Sheets"
+              aria-label="Pengaturan & Pairing Perangkat"
+              title="Pengaturan"
               class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#18181B] dark:bg-[#F3F4F6] text-white dark:text-[#0E1013] inline-flex items-center justify-center transition active:scale-[0.97]"
             >
               <i data-lucide="sliders-horizontal" class="w-4 h-4 pointer-events-none"></i>
@@ -203,11 +206,11 @@
 
             <button
               type="button"
-              data-action="sync-sheets"
+              data-action="open-pairing"
               class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#16191E] border border-[#E6E5E0] dark:border-[#2A2F3A] text-[#18181B] dark:text-[#F3F4F6] hover:bg-stone-100 dark:hover:bg-[#1E2229] transition active:scale-[0.98]"
             >
-              <i data-lucide="refresh-cw" class="sync-icon-target w-3.5 h-3.5 text-teal-700 dark:text-teal-400 pointer-events-none"></i>
-              <span class="pointer-events-none">Sync</span>
+              <i data-lucide="qr-code" class="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 pointer-events-none"></i>
+              <span class="pointer-events-none">Pairing Perangkat</span>
             </button>
 
             <button
@@ -215,8 +218,8 @@
               data-action="open-settings"
               class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#18181B] dark:bg-[#F3F4F6] text-white dark:text-[#0E1013] hover:opacity-90 transition active:scale-[0.98]"
             >
-              <i data-lucide="database" class="w-3.5 h-3.5 pointer-events-none"></i>
-              <span class="pointer-events-none">Sheets</span>
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 pointer-events-none"></i>
+              <span class="pointer-events-none">Pengaturan</span>
             </button>
           </div>
         </div>
@@ -392,7 +395,7 @@
             <div class="grid grid-cols-3 gap-2">
               <div class="bg-white dark:bg-[#16191E] rounded-lg p-2.5 border border-[#E6E5E0] dark:border-[#2A2F3A]">
                 <span id="snap-cat1-label" class="block text-[10px] font-medium text-[#64645F] dark:text-[#9CA3AF]">Listrik</span>
-                <span id="snap-cat1-val" class="font-ledger text-xs font-semibold text-[#18181B] dark:text-[#F3F4F6] mt-0.5 block truncate">Rp100.000</span>
+                <span id="snap-cat1-val" class="font-ledger text-xs font-semibold text-[#18181B] dark:text-[#F3F4F6] mt-0.5 block truncate">Rp0</span>
               </div>
               <div class="bg-white dark:bg-[#16191E] rounded-lg p-2.5 border border-[#E6E5E0] dark:border-[#2A2F3A]">
                 <span id="snap-cat2-label" class="block text-[10px] font-medium text-[#64645F] dark:text-[#9CA3AF]">PDAM</span>
@@ -411,7 +414,7 @@
               </div>
               <div>
                 <span class="text-[#64645F] dark:text-[#9CA3AF]">Selisih: </span>
-                <span id="snap-diff-val" class="font-ledger font-semibold text-emerald-700 dark:text-emerald-400">+Rp328.200</span>
+                <span id="snap-diff-val" class="font-ledger font-semibold text-emerald-700 dark:text-emerald-400">+Rp428.200</span>
               </div>
             </div>
           </div>
@@ -736,8 +739,8 @@
 
   <!-- Minimal Footer -->
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center sm:flex sm:items-center sm:justify-between text-[11px] text-[#64645F] dark:text-[#9CA3AF] border-t border-[#E6E5E0] dark:border-[#2A2F3A] mt-6">
-    <p>Catatan Rumah • Sinkronisasi Google Sheets (<span class="font-ledger">RUMAH TROPODO</span> &amp; <span class="font-ledger">RUMAH NGENI</span>)</p>
-    <p class="mt-1 sm:mt-0">Format Rupiah (IDR) • Multi-Tahun</p>
+    <p>Catatan Rumah • Sinkronisasi Lintas Perangkat (<span class="font-ledger">RUMAH TROPODO</span> &amp; <span class="font-ledger">RUMAH NGENI</span>)</p>
+    <p id="footer-sync-status" class="mt-1 sm:mt-0">Auto-Sync Aktif • Multi-Tahun</p>
   </footer>
 
   <!-- Modal In-App: Tambah Tahun Anggaran -->
@@ -803,7 +806,7 @@
     </div>
   </div>
 
-  <!-- Modal Pengaturan Google Sheets (Code.gs) -->
+  <!-- Modal Pengaturan & Pairing Lintas Perangkat -->
   <div
     id="settings-modal"
     role="dialog"
@@ -814,8 +817,8 @@
     <div class="bg-white dark:bg-[#16191E] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-[#E6E5E0] dark:border-[#2A2F3A] overflow-hidden shadow-xl">
       <div class="px-5 py-4 border-b border-[#E6E5E0] dark:border-[#2A2F3A] flex items-center justify-between">
         <div>
-          <h3 id="settings-modal-title" class="font-bold text-base text-[#18181B] dark:text-[#F3F4F6]">Pengaturan Google Sheets</h3>
-          <p class="text-xs text-[#64645F] dark:text-[#9CA3AF] mt-0.5">Koneksi Web App Apps Script &amp; template backend</p>
+          <h3 id="settings-modal-title" class="font-bold text-base text-[#18181B] dark:text-[#F3F4F6]">Sinkronisasi &amp; Pairing Perangkat</h3>
+          <p class="text-xs text-[#64645F] dark:text-[#9CA3AF] mt-0.5">Pindah antar HP, Tablet &amp; Laptop tanpa pengaturan berulang</p>
         </div>
         <button
           type="button"
@@ -828,15 +831,81 @@
       </div>
 
       <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm ledger-scroll">
+
+        <!-- SECTION 1: Pairing Cepat HP / Tablet / Laptop (QR Code & Magic Link) -->
+        <div id="pairing-section" class="rounded-2xl bg-[#F7F7F5] dark:bg-[#1E2229] border border-[#E6E5E0] dark:border-[#2A2F3A] p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-teal-700/15 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
+                  <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                </span>
+                <h4 class="font-bold text-sm text-[#18181B] dark:text-[#F3F4F6]">Pairing Cepat HP / Tablet / Laptop</h4>
+              </div>
+              <p id="pairing-mode-desc" class="text-xs text-[#64645F] dark:text-[#9CA3AF] mt-1">
+                Scan QR Code atau salin Magic Link untuk membuka aplikasi di perangkat lain dengan koneksi &amp; data langsung aktif.
+              </p>
+            </div>
+            <span id="pairing-type-pill" class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 shrink-0">
+              Live Pair
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <!-- QR Canvas Container -->
+            <div class="p-2.5 bg-white rounded-xl border border-[#E6E5E0] shrink-0 flex items-center justify-center">
+              <canvas id="pairing-qr-canvas" width="136" height="136" class="block"></canvas>
+            </div>
+
+            <!-- Link & Action Buttons -->
+            <div class="flex-1 w-full space-y-2.5 min-w-0">
+              <div>
+                <label for="magic-link-input" class="block text-[10px] font-semibold uppercase tracking-wider text-[#64645F] dark:text-[#9CA3AF] mb-1">
+                  Magic Link Lintas Perangkat
+                </label>
+                <input
+                  id="magic-link-input"
+                  type="text"
+                  readonly
+                  class="font-ledger w-full min-h-[38px] rounded-xl border border-[#E6E5E0] dark:border-[#2A2F3A] bg-white dark:bg-[#0E1013] px-3 py-1.5 text-[11px] text-[#18181B] dark:text-[#F3F4F6] focus:outline-none"
+                />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-action="copy-magic-link"
+                  class="min-h-[40px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-xs font-semibold transition active:scale-[0.98]"
+                >
+                  <i data-lucide="link" class="w-3.5 h-3.5 pointer-events-none"></i>
+                  <span class="pointer-events-none">Salin Magic Link</span>
+                </button>
+                <button
+                  type="button"
+                  data-action="copy-snapshot-link"
+                  class="min-h-[40px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#16191E] border border-[#E6E5E0] dark:border-[#2A2F3A] text-[#18181B] dark:text-[#F3F4F6] hover:bg-stone-100 dark:hover:bg-[#262B34] text-xs font-semibold transition active:scale-[0.98]"
+                >
+                  <i data-lucide="share-2" class="w-3.5 h-3.5 pointer-events-none"></i>
+                  <span class="pointer-events-none">Kirim Snapshot Offline</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Koneksi Google Apps Script (Opsional untuk Tulis 2-Arah) -->
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="apps-script-url" class="block text-[11px] font-semibold uppercase tracking-wider text-[#64645F] dark:text-[#9CA3AF]">
-              URL Web App Google Apps Script
+              URL Web App Google Apps Script (Untuk Simpan 2-Arah)
             </label>
-            <span id="url-source-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#F7F7F5] dark:bg-[#1E2229] text-[#64645F] dark:text-[#9CA3AF] border border-[#E6E5E0] dark:border-[#2A2F3A]">
-              Mode Demo
+            <span id="url-source-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60">
+              Direct Sheets Read
             </span>
           </div>
+          <p class="text-xs text-[#64645F] dark:text-[#9CA3AF]">
+            Tanpa URL ini pun aplikasi otomatis membaca data terbaru langsung dari Google Sheets (<code class="font-ledger text-[11px]">SPREADSHEET_ID</code>). Isi URL Apps Script jika ingin menyimpan input dari web langsung ke Sheets.
+          </p>
           <input
             id="apps-script-url"
             type="url"
@@ -858,7 +927,7 @@
                 data-action="disconnect-sheets"
                 class="min-h-[38px] px-2 text-xs font-medium text-rose-600 dark:text-rose-400 underline"
               >
-                Putuskan &amp; Mode Demo
+                Hapus URL &amp; Pakai Direct Read
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -867,8 +936,8 @@
                 data-action="sync-sheets"
                 class="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F7F7F5] dark:bg-[#1E2229] border border-[#E6E5E0] dark:border-[#2A2F3A] text-[#18181B] dark:text-[#F3F4F6] text-xs font-semibold transition inline-flex items-center gap-1.5"
               >
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 pointer-events-none"></i>
-                <span class="pointer-events-none">Sync</span>
+                <i data-lucide="refresh-cw" class="sync-icon-target w-3.5 h-3.5 pointer-events-none"></i>
+                <span class="pointer-events-none">Segarkan Sekarang</span>
               </button>
               <button
                 type="button"
@@ -884,6 +953,7 @@
 
         <hr class="border-[#E6E5E0] dark:border-[#2A2F3A]" />
 
+        <!-- SECTION 3: Tab Reference -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div class="p-3.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1E2229] border border-[#E6E5E0] dark:border-[#2A2F3A]">
             <div class="font-ledger font-bold text-teal-800 dark:text-teal-400">RUMAH TROPODO</div>
@@ -895,6 +965,7 @@
           </div>
         </div>
 
+        <!-- SECTION 4: Code.gs Template -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h4 class="font-bold text-sm text-[#18181B] dark:text-[#F3F4F6]">Kode Google Apps Script (Code.gs)</h4>
@@ -921,11 +992,14 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI UTAMA: Tempel URL Web App Google Apps Script di bawah ini
-    // sebelum meng-upload file index.html ke GitHub Pages / Netlify.
-    // Contoh: const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+    // KONFIGURASI UTAMA:
+    // 1. SPREADSHEET_ID: Otomatis membaca live data dari Google Sheets tanpa
+    //    perlu setup Apps Script di setiap perangkat baru (HP/Tablet/Laptop).
+    // 2. DEFAULT_SCRIPT_URL: (Opsional) Tempel URL /exec Apps Script di sini
+    //    jika ingin kemampuan simpan 2-arah langsung tertanam di kode.
     // =========================================================================
     const DEFAULT_SCRIPT_URL = "";
+    const SPREADSHEET_ID = "11bKW6l8g2bT-QOg6kEcYuuVppCyw95etj4UCMv4C9SE";
 
     /**
      * ============================================================================
@@ -937,9 +1011,11 @@
     const STORAGE_KEY_ACTIVE_YEAR = 'pengeluaran_rumah_year_v8';
     const STORAGE_KEY_YEARS_LIST = 'pengeluaran_rumah_years_list_v8';
     const STORAGE_KEY_DATA = 'pengeluaran_rumah_data_v8';
+    const STORAGE_KEY_PENDING_QUEUE = 'pengeluaran_rumah_pending_queue_v1';
     const STORAGE_KEY_THEME = 'pengeluaran_rumah_theme';
 
     const DEFAULT_YEARS = [2026, 2027];
+    const AUTO_POLL_INTERVAL_MS = 25000;
 
     function getActiveScriptUrl() {
       const savedOverride = (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
@@ -1047,19 +1123,20 @@
       }
     ];
 
+    // Exact 2026 baseline data for RUMAH TROPODO
     const INITIAL_TROPODO_2026 = [
-      { bulan: 'JANUARI',   cat1: 112645, cat2: 18500,  cat3: 70000, in: 1000000 },
-      { bulan: 'FEBRUARI',  cat1: 162645, cat2: 11500,  cat3: 70000, in: 1000000 },
-      { bulan: 'MARET',     cat1: 112645, cat2: 14500,  cat3: 70000, in: 1000000 },
-      { bulan: 'APRIL',     cat1: 212645, cat2: 33000,  cat3: 70000, in: 1000000 },
-      { bulan: 'MEI',       cat1: 112645, cat2: 18500,  cat3: 70000, in: 1000000 },
-      { bulan: 'JUNI',      cat1: 112645, cat2: 11500,  cat3: 70000, in: 1000000 },
-      { bulan: 'JULI',      cat1: 100000, cat2: 26000,  cat3: 70000, in: 1000000 },
-      { bulan: 'AGUSTUS',   cat1: 100000, cat2: 11500,  cat3: 70000, in: 1000000 },
-      { bulan: 'SEPTEMBER', cat1: 200000, cat2: 18500,  cat3: 70000, in: 1000000 },
-      { bulan: 'OKTOBER',   cat1: 100000, cat2: 18500,  cat3: 70000, in: 1000000 },
-      { bulan: 'NOVEMBER',  cat1: 100000, cat2: 11500,  cat3: 70000, in: 1350000 },
-      { bulan: 'DESEMBER',  cat1: 100000, cat2: 0,      cat3: 71800, in: 500000  }
+      { bulan: 'JANUARI',   cat1: 754888, cat2: 225600, cat3: 72500, in: 1050000 },
+      { bulan: 'FEBRUARI',  cat1: 686054, cat2: 268000, cat3: 70500, in: 1000000 },
+      { bulan: 'MARET',     cat1: 696178, cat2: 252500, cat3: 72000, in: 1000000 },
+      { bulan: 'APRIL',     cat1: 759369, cat2: 175600, cat3: 72500, in: 1000000 },
+      { bulan: 'MEI',       cat1: 788228, cat2: 204700, cat3: 72500, in: 1000000 },
+      { bulan: 'JUNI',      cat1: 874076, cat2: 235800, cat3: 72500, in: 1000000 },
+      { bulan: 'JULI',      cat1: 765012, cat2: 212400, cat3: 71800, in: 1100000 },
+      { bulan: 'AGUSTUS',   cat1: 750710, cat2: 177600, cat3: 72500, in: 1100000 },
+      { bulan: 'SEPTEMBER', cat1: 746943, cat2: 257400, cat3: 72500, in: 1000000 },
+      { bulan: 'OKTOBER',   cat1: 747532, cat2: 204300, cat3: 72000, in: 1000000 },
+      { bulan: 'NOVEMBER',  cat1: 796207, cat2: 247300, cat3: 71800, in: 1100000 },
+      { bulan: 'DESEMBER',  cat1: 0,      cat2: 0,      cat3: 71800, in: 500000  }
     ];
 
     function createBlankYearRows() {
@@ -1294,14 +1371,363 @@ function jsonResponse(obj) {
       selectedAksi: 'set',
       inputMode: 'satuan',
       sheetsUrl: '',
+      syncChannel: 'baseline', // 'apps_script' | 'direct_sheets' | 'baseline'
+      lastSyncedAt: null,
       isSyncing: false,
       dataByHouseYear: {},
-      sheetExistsMap: {}
+      sheetExistsMap: {},
+      pendingQueue: []
     };
 
     let trendChartInstance = null;
     let categoryChartInstance = null;
+    let pollIntervalId = null;
 
+    // =========================================================================
+    // TIER C: ZERO-CLICK CROSS-DEVICE PAIRING (#pair=..., ?api=..., #snap=...)
+    // =========================================================================
+    function encodeBase64Url(str) {
+      try {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeBase64Url(b64url) {
+      try {
+        let b64 = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function processIncomingPairingParams() {
+      let importedEvent = null;
+      try {
+        const urlObj = new URL(window.location.href);
+        const hashStr = urlObj.hash ? urlObj.hash.replace(/^#/, '') : '';
+        const hashParams = new URLSearchParams(hashStr);
+        const queryParams = urlObj.searchParams;
+
+        // 1. Check ?api= or #pair=
+        const rawApi = queryParams.get('api');
+        const rawPair = hashParams.get('pair');
+        const rawSnap = hashParams.get('snap');
+
+        if (rawApi && rawApi.startsWith('https://script.google.com/')) {
+          localStorage.setItem(STORAGE_KEY_URL, rawApi.trim());
+          importedEvent = 'Perangkat berhasil dipasangkan ke Google Apps Script!';
+        }
+
+        if (rawPair) {
+          const decoded = decodeBase64Url(rawPair);
+          if (decoded) {
+            const payload = JSON.parse(decoded);
+            if (payload.u && String(payload.u).startsWith('https://script.google.com/')) {
+              localStorage.setItem(STORAGE_KEY_URL, String(payload.u).trim());
+            }
+            if (Array.isArray(payload.y) && payload.y.length > 0) {
+              const existing = loadYearsList();
+              const merged = Array.from(new Set([...existing, ...payload.y.map(Number)])).filter(n => n >= 2020 && n <= 2100).sort((a, b) => a - b);
+              localStorage.setItem(STORAGE_KEY_YEARS_LIST, JSON.stringify(merged));
+            }
+            if (payload.h && HOUSES_CONFIG.some(h => h.id === payload.h)) {
+              localStorage.setItem(STORAGE_KEY_ACTIVE_HOUSE, payload.h);
+            }
+            if (payload.ay) {
+              localStorage.setItem(STORAGE_KEY_ACTIVE_YEAR, String(payload.ay));
+            }
+            importedEvent = 'Pairing lintas perangkat berhasil! Data otomatis tersinkron.';
+          }
+        }
+
+        if (rawSnap) {
+          const decodedSnap = decodeBase64Url(rawSnap);
+          if (decodedSnap) {
+            const snapPayload = JSON.parse(decodedSnap);
+            if (snapPayload && snapPayload.d && typeof snapPayload.d === 'object') {
+              const existingRaw = localStorage.getItem(STORAGE_KEY_DATA);
+              const existingObj = existingRaw ? JSON.parse(existingRaw) : {};
+              Object.keys(snapPayload.d).forEach(hyKey => {
+                if (Array.isArray(snapPayload.d[hyKey])) {
+                  existingObj[hyKey] = snapPayload.d[hyKey];
+                }
+              });
+              localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(existingObj));
+            }
+            if (Array.isArray(snapPayload.y)) {
+              const existing = loadYearsList();
+              const merged = Array.from(new Set([...existing, ...snapPayload.y.map(Number)])).filter(n => n >= 2020 && n <= 2100).sort((a, b) => a - b);
+              localStorage.setItem(STORAGE_KEY_YEARS_LIST, JSON.stringify(merged));
+            }
+            if (snapPayload.h && HOUSES_CONFIG.some(h => h.id === snapPayload.h)) {
+              localStorage.setItem(STORAGE_KEY_ACTIVE_HOUSE, snapPayload.h);
+            }
+            if (snapPayload.ay) {
+              localStorage.setItem(STORAGE_KEY_ACTIVE_YEAR, String(snapPayload.ay));
+            }
+            importedEvent = 'Snapshot data perangkat berhasil dimuat!';
+          }
+        }
+
+        // Clean URL without reloading page
+        if (rawApi || rawPair || rawSnap) {
+          const cleanUrl = urlObj.origin + urlObj.pathname;
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+      } catch (e) {}
+      return importedEvent;
+    }
+
+    function buildLivePairingUrl() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const scriptUrl = getActiveScriptUrl();
+      const payload = {
+        u: scriptUrl,
+        y: state.years,
+        h: state.activeHouseId,
+        ay: state.activeYear
+      };
+      const token = encodeBase64Url(JSON.stringify(payload));
+      return `${baseUrl}#pair=${token}`;
+    }
+
+    function buildSnapshotTransferUrl() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const payload = {
+        h: state.activeHouseId,
+        ay: state.activeYear,
+        y: state.years,
+        d: state.dataByHouseYear
+      };
+      const token = encodeBase64Url(JSON.stringify(payload));
+      return `${baseUrl}#snap=${token}`;
+    }
+
+    function renderPairingSection() {
+      const magicInput = document.getElementById('magic-link-input');
+      const qrCanvas = document.getElementById('pairing-qr-canvas');
+      const typePill = document.getElementById('pairing-type-pill');
+      const modeDesc = document.getElementById('pairing-mode-desc');
+      if (!magicInput || !qrCanvas) return;
+
+      const hasScript = Boolean(getActiveScriptUrl());
+      const shareUrl = hasScript ? buildLivePairingUrl() : buildSnapshotTransferUrl();
+      magicInput.value = shareUrl;
+
+      if (hasScript) {
+        typePill.textContent = 'Live Cloud Pair';
+        typePill.className = 'px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 shrink-0';
+        modeDesc.textContent = 'Scan QR Code atau buka Magic Link di HP/Tablet/Laptop lain untuk otomatis menyambungkan Apps Script & sinkronisasi real-time.';
+      } else {
+        typePill.textContent = 'Direct Sheets + Snapshot';
+        typePill.className = 'px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 shrink-0';
+        modeDesc.textContent = 'Perangkat baru otomatis membaca Google Sheets langsung. Gunakan QR / Link ini untuk memindahkan tahun & catatan lokal antar perangkat.';
+      }
+
+      if (typeof QRious !== 'undefined') {
+        try {
+          new QRious({
+            element: qrCanvas,
+            value: shareUrl.length <= 1800 ? shareUrl : (window.location.origin + window.location.pathname),
+            size: 136,
+            level: 'L',
+            background: '#FFFFFF',
+            foreground: '#18181B'
+          });
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // TIER B: DIRECT GOOGLE SHEETS GVIZ JSONP READER (NO APPS SCRIPT NEEDED)
+    // =========================================================================
+    function fetchGoogleSheetGvizJsonp(spreadsheetId, sheetName) {
+      return new Promise((resolve, reject) => {
+        if (!spreadsheetId) {
+          reject(new Error('No SPREADSHEET_ID'));
+          return;
+        }
+        const cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const scriptEl = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          if (scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Timeout membaca Google Sheets'));
+        }, 9000);
+
+        window[cbName] = function (response) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          if (!response || response.status === 'error' || !response.table) {
+            reject(new Error('Sheet tidak ditemukan atau tidak publik'));
+            return;
+          }
+          resolve(response.table);
+        };
+
+        scriptEl.onerror = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Gagal memuat script GViz'));
+        };
+
+        const encodedSheet = encodeURIComponent(sheetName);
+        const tqx = encodeURIComponent(`out:json;responseHandler:${cbName}`);
+        scriptEl.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/gviz/tq?sheet=${encodedSheet}&tqx=${tqx}&_ts=${Date.now()}`;
+        document.head.appendChild(scriptEl);
+      });
+    }
+
+    function parseGvizCellNumber(cell) {
+      if (!cell || cell.v === null || cell.v === undefined) return 0;
+      if (typeof cell.v === 'number') return Math.round(cell.v);
+      const digits = String(cell.v).replace(/[^\d-]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function parseGvizTableToRows(table) {
+      if (!table || !Array.isArray(table.rows)) return null;
+      const parsedMap = {};
+
+      for (const r of table.rows) {
+        const cells = r.c || [];
+        // Search cells in the row for a valid Indonesian month name
+        let monthColIdx = -1;
+        let normalizedMonth = '';
+        for (let idx = 0; idx < Math.min(cells.length, 4); idx++) {
+          const rawVal = cells[idx] && cells[idx].v ? String(cells[idx].v).trim().toUpperCase() : '';
+          const norm = rawVal === 'AUGUSTUS' ? 'AGUSTUS' : rawVal;
+          if (MONTHS_META.some(m => m.key === norm)) {
+            monthColIdx = idx;
+            normalizedMonth = norm;
+            break;
+          }
+        }
+
+        if (monthColIdx !== -1 && normalizedMonth) {
+          // Relative to BULAN column (B): +1 = C (cat1), +2 = D (cat2), +3 = E (cat3), +5 = G (IN)
+          const cat1 = parseGvizCellNumber(cells[monthColIdx + 1]);
+          const cat2 = parseGvizCellNumber(cells[monthColIdx + 2]);
+          const cat3 = parseGvizCellNumber(cells[monthColIdx + 3]);
+          const danaIn = parseGvizCellNumber(cells[monthColIdx + 5]);
+          parsedMap[normalizedMonth] = {
+            bulan: normalizedMonth,
+            cat1,
+            cat2,
+            cat3,
+            in: danaIn
+          };
+        }
+      }
+
+      if (Object.keys(parsedMap).length === 0) return null;
+
+      return MONTHS_META.map(m => parsedMap[m.key] || {
+        bulan: m.key,
+        cat1: 0,
+        cat2: 0,
+        cat3: 0,
+        in: 0
+      });
+    }
+
+    // =========================================================================
+    // OFFLINE PENDING QUEUE (Auto-flushes when back online)
+    // =========================================================================
+    function loadPendingQueue() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PENDING_QUEUE);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function savePendingQueue() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PENDING_QUEUE, JSON.stringify(state.pendingQueue));
+      } catch (e) {}
+      updatePendingQueueBadge();
+    }
+
+    function enqueuePendingPayload(payload) {
+      state.pendingQueue.push({ ...payload, queuedAt: Date.now() });
+      savePendingQueue();
+    }
+
+    function updatePendingQueueBadge() {
+      const badge = document.getElementById('pending-queue-badge');
+      const text = document.getElementById('pending-queue-text');
+      if (!badge || !text) return;
+      const count = state.pendingQueue.length;
+      if (count > 0) {
+        badge.classList.remove('hidden');
+        text.textContent = `${count} Antrean`;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function flushPendingQueue() {
+      const url = getActiveScriptUrl();
+      if (!url || state.pendingQueue.length === 0) return;
+
+      const queueCopy = [...state.pendingQueue];
+      const remaining = [];
+      let flushedCount = 0;
+
+      for (const item of queueCopy) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(item)
+          });
+          const json = await res.json();
+          if (json.status === 'ok') {
+            flushedCount++;
+          } else {
+            remaining.push(item);
+          }
+        } catch (err) {
+          remaining.push(item);
+        }
+      }
+
+      state.pendingQueue = remaining;
+      savePendingQueue();
+      if (flushedCount > 0) {
+        showToast(`${flushedCount} perubahan offline berhasil disinkronkan ke Sheets.`, 'success');
+      }
+    }
+
+    // =========================================================================
+    // THEME & INITIALIZATION
+    // =========================================================================
     function isDarkMode() {
       return document.documentElement.classList.contains('dark');
     }
@@ -1368,6 +1794,7 @@ function jsonResponse(obj) {
     function loadAllLocal() {
       state.sheetsUrl = getActiveScriptUrl();
       state.years = loadYearsList();
+      state.pendingQueue = loadPendingQueue();
 
       const savedHouse = localStorage.getItem(STORAGE_KEY_ACTIVE_HOUSE);
       if (savedHouse && HOUSES_CONFIG.some(h => h.id === savedHouse)) {
@@ -1531,13 +1958,22 @@ function jsonResponse(obj) {
             showToast(`Data ${state.selectedMonth} ${state.activeYear} dimuat ulang.`, 'info');
             break;
           case 'sync-sheets':
-            syncFromSheets(false);
+            autoSyncAllChannels(false);
+            break;
+          case 'open-pairing':
+            openSettingsModal(true);
             break;
           case 'open-settings':
-            openSettingsModal();
+            openSettingsModal(false);
             break;
           case 'close-settings':
             closeSettingsModal();
+            break;
+          case 'copy-magic-link':
+            copyTextField('magic-link-input', 'Magic Link disalin! Buka link ini di HP/Tablet/Laptop lain.');
+            break;
+          case 'copy-snapshot-link':
+            copySnapshotTransferLink();
             break;
           case 'save-sheets-url':
             testAndSaveSheetsUrl();
@@ -1549,7 +1985,7 @@ function jsonResponse(obj) {
             disconnectSheetsUrl();
             break;
           case 'copy-gas-code':
-            copyAppsScriptCode();
+            copyTextField('gas-code-textarea', 'Kode Code.gs berhasil disalin ke clipboard.');
             break;
         }
       });
@@ -1584,17 +2020,151 @@ function jsonResponse(obj) {
       }
     }
 
+    // =========================================================================
+    // TIER A: ZERO-CLICK AUTO-SYNC ENGINE (Load, Visibility, Focus, Online, Poll)
+    // =========================================================================
+    function startAutoSyncListeners() {
+      // 1. Auto-sync immediately when switching back to this tab or device screen
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          autoSyncAllChannels(true);
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        autoSyncAllChannels(true);
+      });
+
+      // 2. Auto-flush offline queue & pull fresh sheet data when network reconnects
+      window.addEventListener('online', () => {
+        showToast('Koneksi kembali online — menyinkronkan data otomatis...', 'info');
+        autoSyncAllChannels(true);
+      });
+
+      // 3. Lightweight background polling every 25s while tab is visible
+      if (pollIntervalId) clearInterval(pollIntervalId);
+      pollIntervalId = setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+          autoSyncAllChannels(true);
+        }
+      }, AUTO_POLL_INTERVAL_MS);
+    }
+
+    async function autoSyncAllChannels(silent = true) {
+      if (state.isSyncing) return;
+      const scriptUrl = getActiveScriptUrl();
+
+      setSyncingState(true);
+      try {
+        // Flush any offline pending edits first if Apps Script URL is available
+        if (scriptUrl && state.pendingQueue.length > 0) {
+          await flushPendingQueue();
+        }
+
+        const year = state.activeYear;
+        let syncedViaAppsScript = false;
+        let syncedViaDirectGviz = false;
+
+        if (scriptUrl) {
+          // Tier A1: Full 2-way Apps Script Sync
+          for (const h of HOUSES_CONFIG) {
+            const targetTab = resolveTargetSheetTabName(h, year);
+            const sep = scriptUrl.includes('?') ? '&' : '?';
+            const endpoint = `${scriptUrl}${sep}baseSheet=${encodeURIComponent(h.baseSheet)}&sheet=${encodeURIComponent(targetTab)}&year=${encodeURIComponent(year)}`;
+            const res = await fetch(endpoint);
+            const json = await res.json();
+            const serverRows = json.rows || json.data;
+            if (json.status === 'ok' && Array.isArray(serverRows)) {
+              const hyKey = getHouseYearKey(h.id, year);
+              state.sheetExistsMap[hyKey] = json.exists !== false;
+              if (json.exists !== false) {
+                applyServerSheetRows(h.id, year, serverRows);
+              }
+              syncedViaAppsScript = true;
+            }
+          }
+        }
+
+        // Tier B: Fallback to Direct Google Sheets GViz JSONP Read when no Apps Script URL is set
+        if (!syncedViaAppsScript && SPREADSHEET_ID) {
+          for (const h of HOUSES_CONFIG) {
+            const targetTab = resolveTargetSheetTabName(h, year);
+            try {
+              const table = await fetchGoogleSheetGvizJsonp(SPREADSHEET_ID, targetTab);
+              const parsedRows = parseGvizTableToRows(table);
+              if (parsedRows) {
+                const hyKey = getHouseYearKey(h.id, year);
+                state.sheetExistsMap[hyKey] = true;
+                applyServerSheetRows(h.id, year, parsedRows);
+                syncedViaDirectGviz = true;
+              }
+            } catch (e) {
+              // Sheet tab might not exist yet or sheet is private -> keep local/baseline gracefully
+            }
+          }
+        }
+
+        if (syncedViaAppsScript) {
+          state.syncChannel = 'apps_script';
+          state.lastSyncedAt = new Date();
+        } else if (syncedViaDirectGviz) {
+          state.syncChannel = 'direct_sheets';
+          state.lastSyncedAt = new Date();
+        } else if (scriptUrl) {
+          state.syncChannel = 'apps_script';
+        } else {
+          state.syncChannel = 'baseline';
+        }
+
+        saveAllLocal();
+        updateConnectionUI();
+        renderAll();
+
+        if (!silent) {
+          if (syncedViaAppsScript) {
+            showToast(`Tersinkron otomatis dengan Google Sheets (${year}).`, 'success');
+          } else if (syncedViaDirectGviz) {
+            showToast(`Data terbaru dibaca langsung dari Google Sheets (${year}).`, 'success');
+          } else {
+            showToast('Menampilkan data tersimpan di perangkat.', 'info');
+          }
+        }
+      } catch (err) {
+        if (!silent) {
+          showToast('Sinkronisasi tertunda — menampilkan data lokal terakhir.', 'warning');
+        }
+      } finally {
+        setSyncingState(false);
+      }
+    }
+
     function initApp() {
       document.getElementById('gas-code-textarea').value = GAS_TEMPLATE_CODE;
       bindGlobalDelegation();
+
+      // Check #pair= / ?api= / #snap= before loading state
+      const pairingToastMsg = processIncomingPairingParams();
+
       loadAllLocal();
+      updatePendingQueueBadge();
       updateConnectionUI();
       renderAll();
       lucide.createIcons();
 
-      if (getActiveScriptUrl()) {
-        syncFromSheets(true);
+      if (pairingToastMsg) {
+        showToast(pairingToastMsg, 'success');
       }
+
+      // Start Zero-Click Auto-Sync immediately & attach lifecycle listeners
+      autoSyncAllChannels(true);
+      startAutoSyncListeners();
+    }
+
+    function formatTimeHHMM(dateObj) {
+      if (!dateObj) return '';
+      const hh = String(dateObj.getHours()).padStart(2, '0');
+      const mm = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
     }
 
     function updateConnectionUI() {
@@ -1605,26 +2175,39 @@ function jsonResponse(obj) {
       const text = document.getElementById('connection-text');
       const sourceBadge = document.getElementById('url-source-badge');
       const resetDefaultBtn = document.getElementById('btn-reset-default-url');
+      const footerSync = document.getElementById('footer-sync-status');
+
+      const timeSuffix = state.lastSyncedAt ? ` • ${formatTimeHHMM(state.lastSyncedAt)}` : '';
 
       if (activeUrl) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0';
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400';
-        text.textContent = 'Live';
+        text.textContent = 'Live Auto-Sync';
+        if (footerSync) footerSync.textContent = `Live Auto-Sync (2-Arah)${timeSuffix}`;
 
         if (source === 'browser') {
-          sourceBadge.textContent = 'Disimpan di Browser';
-          sourceBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60';
+          sourceBadge.textContent = 'Paired di Browser';
+          sourceBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60';
           if (resetDefaultBtn) resetDefaultBtn.classList.remove('hidden');
         } else {
           sourceBadge.textContent = 'Tertanam di Kode';
           sourceBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60';
           if (resetDefaultBtn) resetDefaultBtn.classList.add('hidden');
         }
+      } else if (state.syncChannel === 'direct_sheets') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500';
+        text.textContent = 'Direct Sheets';
+        if (footerSync) footerSync.textContent = `Direct Sheets Auto-Read${timeSuffix}`;
+        sourceBadge.textContent = 'Direct Sheets Read';
+        sourceBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60';
+        if (resetDefaultBtn) resetDefaultBtn.classList.add('hidden');
       } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-[#EBEAE4] text-[#64645F] dark:bg-[#1E2229] dark:text-[#9CA3AF] border border-[#E6E5E0] dark:border-[#2A2F3A] shrink-0';
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-[#EBEAE4] text-[#64645F] dark:bg-[#1E2229] dark:text-[#9CA3AF] border border-[#E6E5E0] dark:border-[#2A2F3A] shrink-0';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-stone-400';
-        text.textContent = 'Demo';
-        sourceBadge.textContent = 'Mode Demo';
+        text.textContent = 'Mode Lokal';
+        if (footerSync) footerSync.textContent = 'Penyimpanan Perangkat • Multi-Tahun';
+        sourceBadge.textContent = 'Direct Sheets / Lokal';
         sourceBadge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-[#F7F7F5] dark:bg-[#1E2229] text-[#64645F] dark:text-[#9CA3AF] border border-[#E6E5E0] dark:border-[#2A2F3A]';
         if (resetDefaultBtn) resetDefaultBtn.classList.add('hidden');
       }
@@ -1640,7 +2223,8 @@ function jsonResponse(obj) {
         ? 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-800 dark:bg-indigo-600 text-white flex items-center justify-center shrink-0 transition-colors duration-200 pointer-events-none'
         : 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-700 dark:bg-teal-600 text-white flex items-center justify-center shrink-0 transition-colors duration-200 pointer-events-none';
 
-      document.getElementById('header-subtitle').textContent = `Buku Kas • ${state.activeYear}`;
+      const timeText = state.lastSyncedAt ? ` • Sync ${formatTimeHHMM(state.lastSyncedAt)}` : '';
+      document.getElementById('header-subtitle').textContent = `Buku Kas • ${state.activeYear}${timeText}`;
       document.getElementById('form-house-pill').textContent = targetTabName;
       document.getElementById('form-house-desc').textContent =
         `Pos: ${house.categories[0].label}, ${house.categories[1].label}, ${house.categories[2].label} & Dana IN`;
@@ -1791,9 +2375,7 @@ function jsonResponse(obj) {
       state.activeHouseId = houseId;
       saveAllLocal();
       renderAll();
-      if (getActiveScriptUrl()) {
-        syncFromSheets(true);
-      }
+      autoSyncAllChannels(true);
     }
 
     function switchYear(year) {
@@ -1804,9 +2386,7 @@ function jsonResponse(obj) {
       state.selectedMonth = getSmartFocusMonthKey();
       saveAllLocal();
       renderAll();
-      if (getActiveScriptUrl()) {
-        syncFromSheets(true);
-      }
+      autoSyncAllChannels(true);
     }
 
     function openAddYearModal() {
@@ -1859,10 +2439,7 @@ function jsonResponse(obj) {
       closeAddYearModal();
       renderAll();
       showToast(`Tahun ${targetYear} aktif. Tab target: ${resolveTargetSheetTabName(getActiveHouseConfig(), targetYear)}`, 'success');
-
-      if (getActiveScriptUrl()) {
-        syncFromSheets(true);
-      }
+      autoSyncAllChannels(true);
     }
 
     function renderKPICards() {
@@ -2532,13 +3109,7 @@ function jsonResponse(obj) {
       inputEl.value = '';
       updateSinglePreview();
 
-      const url = getActiveScriptUrl();
-      if (!url) {
-        showToast(`Tersimpan lokal untuk ${monthKey} ${year} (${targetTabName}).`, 'success');
-        return;
-      }
-
-      await postToSheets({
+      const payload = {
         houseId: house.id,
         baseSheet: house.baseSheet,
         sheet: targetTabName,
@@ -2548,7 +3119,15 @@ function jsonResponse(obj) {
         kategoriKey: catKey,
         aksi,
         nominal
-      });
+      };
+
+      const url = getActiveScriptUrl();
+      if (!url) {
+        showToast(`Tersimpan lokal (${monthKey} ${year}). Buka Pairing Perangkat untuk kirim ke HP/Laptop lain.`, 'success');
+        return;
+      }
+
+      await postToSheets(payload);
     }
 
     async function handleBatchSubmit(e) {
@@ -2575,13 +3154,7 @@ function jsonResponse(obj) {
       saveAllLocal();
       renderAll();
 
-      const url = getActiveScriptUrl();
-      if (!url) {
-        showToast(`Data lengkap ${monthKey} ${year} (${targetTabName}) tersimpan lokal.`, 'success');
-        return;
-      }
-
-      await postToSheets({
+      const payload = {
         houseId: house.id,
         baseSheet: house.baseSheet,
         sheet: targetTabName,
@@ -2589,14 +3162,22 @@ function jsonResponse(obj) {
         mode: 'batch',
         bulan: monthKey,
         data: { cat1: c1, cat2: c2, cat3: c3, in: danaIn }
-      });
+      };
+
+      const url = getActiveScriptUrl();
+      if (!url) {
+        showToast(`Data lengkap ${monthKey} ${year} tersimpan lokal.`, 'success');
+        return;
+      }
+
+      await postToSheets(payload);
     }
 
     async function createYearSheetNow() {
       const url = getActiveScriptUrl();
       if (!url) {
-        openSettingsModal();
-        showToast('Hubungkan URL Apps Script terlebih dahulu.', 'info');
+        openSettingsModal(false);
+        showToast('Isi URL Apps Script untuk membuat tab baru secara otomatis.', 'info');
         return;
       }
 
@@ -2622,6 +3203,12 @@ function jsonResponse(obj) {
       const url = getActiveScriptUrl();
       if (!url) return;
 
+      if (navigator.onLine === false) {
+        enqueuePendingPayload(payload);
+        showToast('Sedang offline — perubahan masuk antrean & akan otomatis dikirim saat online.', 'warning');
+        return;
+      }
+
       setSyncingState(true);
       try {
         const res = await fetch(url, {
@@ -2634,60 +3221,22 @@ function jsonResponse(obj) {
         if (json.status === 'ok' && Array.isArray(serverRows)) {
           const hyKey = getHouseYearKey(payload.houseId, payload.year);
           state.sheetExistsMap[hyKey] = json.exists !== false;
+          state.lastSyncedAt = new Date();
           applyServerSheetRows(payload.houseId, payload.year, serverRows);
           saveAllLocal();
+          updateConnectionUI();
           renderAll();
           const msg = payload.action === 'create_sheet'
             ? `Tab "${json.sheet || payload.sheet}" berhasil dibuat di Google Sheets.`
             : `Tersinkron ke Google Sheets (${json.sheet || payload.sheet}).`;
           showToast(msg, 'success');
         } else {
-          showToast(json.message || 'Gagal menulis ke Google Sheets.', 'error');
+          enqueuePendingPayload(payload);
+          showToast(json.message || 'Disimpan ke antrean sinkronisasi.', 'warning');
         }
       } catch (err) {
-        showToast('Tersimpan lokal, namun gagal terhubung ke Apps Script.', 'warning');
-      } finally {
-        setSyncingState(false);
-      }
-    }
-
-    async function syncFromSheets(silent) {
-      const url = getActiveScriptUrl();
-      if (!url) {
-        if (!silent) {
-          openSettingsModal();
-          showToast('Tempel URL Web App Apps Script terlebih dahulu untuk sinkronisasi.', 'info');
-        }
-        return;
-      }
-
-      setSyncingState(true);
-      try {
-        const year = state.activeYear;
-        for (const h of HOUSES_CONFIG) {
-          const targetTab = resolveTargetSheetTabName(h, year);
-          const sep = url.includes('?') ? '&' : '?';
-          const endpoint = `${url}${sep}baseSheet=${encodeURIComponent(h.baseSheet)}&sheet=${encodeURIComponent(targetTab)}&year=${encodeURIComponent(year)}`;
-          const res = await fetch(endpoint);
-          const json = await res.json();
-          const serverRows = json.rows || json.data;
-          if (json.status === 'ok' && Array.isArray(serverRows)) {
-            const hyKey = getHouseYearKey(h.id, year);
-            state.sheetExistsMap[hyKey] = json.exists !== false;
-            if (json.exists !== false) {
-              applyServerSheetRows(h.id, year, serverRows);
-            }
-          }
-        }
-        saveAllLocal();
-        renderAll();
-        if (!silent) {
-          showToast(`Data tahun ${year} tersinkron dari Google Sheets.`, 'success');
-        }
-      } catch (err) {
-        if (!silent) {
-          showToast('Gagal mengambil data dari Google Sheets. Periksa URL & izin akses Web App.', 'error');
-        }
+        enqueuePendingPayload(payload);
+        showToast('Tersimpan lokal & masuk antrean sinkronisasi otomatis.', 'warning');
       } finally {
         setSyncingState(false);
       }
@@ -2719,14 +3268,20 @@ function jsonResponse(obj) {
       });
     }
 
-    function openSettingsModal() {
+    function openSettingsModal(focusPairing = false) {
       const modal = document.getElementById('settings-modal');
       state.sheetsUrl = getActiveScriptUrl();
       document.getElementById('apps-script-url').value = state.sheetsUrl;
       updateConnectionUI();
+      renderPairingSection();
       modal.classList.remove('hidden', 'pointer-events-none');
       modal.classList.add('flex', 'pointer-events-auto');
       lucide.createIcons();
+
+      if (focusPairing) {
+        const pairingEl = document.getElementById('pairing-section');
+        if (pairingEl) pairingEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     function closeSettingsModal() {
@@ -2755,8 +3310,9 @@ function jsonResponse(obj) {
 
       state.sheetsUrl = getActiveScriptUrl();
       updateConnectionUI();
+      renderPairingSection();
       closeSettingsModal();
-      await syncFromSheets(false);
+      await autoSyncAllChannels(false);
     }
 
     async function resetToDefaultScriptUrl() {
@@ -2764,10 +3320,9 @@ function jsonResponse(obj) {
       state.sheetsUrl = getActiveScriptUrl();
       document.getElementById('apps-script-url').value = state.sheetsUrl;
       updateConnectionUI();
+      renderPairingSection();
       showToast('URL dikembalikan ke DEFAULT_SCRIPT_URL di dalam kode.', 'info');
-      if (state.sheetsUrl) {
-        await syncFromSheets(false);
-      }
+      await autoSyncAllChannels(false);
     }
 
     function disconnectSheetsUrl() {
@@ -2775,19 +3330,30 @@ function jsonResponse(obj) {
       state.sheetsUrl = '';
       document.getElementById('apps-script-url').value = '';
       updateConnectionUI();
-      closeSettingsModal();
-      showToast('Koneksi diputus sementara. Beralih ke Mode Demo.', 'info');
+      renderPairingSection();
+      showToast('URL dihapus. Beralih ke Direct Google Sheets Auto-Read.', 'info');
+      autoSyncAllChannels(false);
     }
 
-    function copyAppsScriptCode() {
-      const textarea = document.getElementById('gas-code-textarea');
-      textarea.select();
-      textarea.setSelectionRange(0, 99999);
+    function copyTextField(elementId, successMessage) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
-        showToast('Kode Code.gs berhasil disalin ke clipboard.', 'success');
+        showToast(successMessage, 'success');
       } catch (e) {
-        showToast('Gagal menyalin otomatis. Silakan salin manual dari kotak kode.', 'warning');
+        showToast('Gagal menyalin otomatis. Silakan salin manual dari kotak teks.', 'warning');
+      }
+    }
+
+    function copySnapshotTransferLink() {
+      const snapUrl = buildSnapshotTransferUrl();
+      const inputEl = document.getElementById('magic-link-input');
+      if (inputEl) {
+        inputEl.value = snapUrl;
+        copyTextField('magic-link-input', 'Link Snapshot Offline disalin! Buka di perangkat lain untuk memindahkan data.');
       }
     }
 
